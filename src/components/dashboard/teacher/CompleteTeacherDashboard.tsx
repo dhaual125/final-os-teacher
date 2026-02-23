@@ -119,51 +119,94 @@ interface ModalProps {
 }
 
 function CalendarModal({ isOpen, onClose }: ModalProps) {
+  const [currentDate, setCurrentDate] = useState(new Date());
+  
   if (!isOpen) return null;
   
+  const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  
+  const getDaysInMonth = (date: Date) => {
+    const year = date.getFullYear();
+    const month = date.getMonth();
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    const daysInMonth = lastDay.getDate();
+    const startingDayOfWeek = firstDay.getDay();
+    
+    const days = [];
+    
+    // Previous month days
+    const prevMonth = new Date(year, month - 1, 0);
+    for (let i = startingDayOfWeek - 1; i >= 0; i--) {
+      days.push({
+        day: prevMonth.getDate() - i,
+        isCurrentMonth: false,
+        isToday: false
+      });
+    }
+    
+    // Current month days
+    const today = new Date();
+    for (let day = 1; day <= daysInMonth; day++) {
+      const isToday = year === today.getFullYear() && month === today.getMonth() && day === today.getDate();
+      days.push({
+        day,
+        isCurrentMonth: true,
+        isToday
+      });
+    }
+    
+    // Next month days
+    const remainingDays = 42 - days.length;
+    for (let day = 1; day <= remainingDays; day++) {
+      days.push({
+        day,
+        isCurrentMonth: false,
+        isToday: false
+      });
+    }
+    
+    return days;
+  };
+  
+  const goToPrevMonth = () => {
+    setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1));
+  };
+  
+  const goToNextMonth = () => {
+    setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1));
+  };
+  
+  const days = getDaysInMonth(currentDate);
+  
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={onClose}>
-      <div className="bg-white rounded-2xl w-[400px] mx-4 border border-[#e8e8e8]" onClick={(e: React.MouseEvent) => e.stopPropagation()}>
-        <div className="p-6">
-          <div className="flex justify-between items-center mb-5">
-            <button className="w-8 h-8 flex items-center justify-center border border-[#e0e0e0] bg-white hover:bg-[#f5f5f5] rounded-lg text-[#6b7280] transition-colors">‹</button>
-            <span className="text-lg font-semibold text-[#1a1a1a]">January 2026</span>
-            <button className="w-8 h-8 flex items-center justify-center border border-[#e0e0e0] bg-white hover:bg-[#f5f5f5] rounded-lg text-[#6b7280] transition-colors">›</button>
-          </div>
-          
-          <div className="grid grid-cols-7 gap-1 mb-4">
-            {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
-              <div key={day} className="text-center text-xs font-semibold text-[#6b7280] py-2 uppercase">{day}</div>
-            ))}
-            {Array.from({length: 35}, (_, i) => {
-              const day = i - 2;
-              const isCurrentMonth = day > 0 && day <= 31;
-              const isToday = day === 15;
-              const displayDay = day <= 0 ? 29 + day : day > 31 ? day - 31 : day;
-              
-              return (
-                <button
-                  key={i}
-                  className={`w-8 h-8 text-sm rounded-lg transition-colors ${
-                    isToday 
-                      ? 'bg-[#2d2d2d] text-white font-semibold'
-                      : isCurrentMonth
-                        ? 'text-[#1a1a1a] hover:bg-[#f3f4f6]'
-                        : 'text-[#9ca3af] hover:bg-[#f3f4f6]'
-                  }`}
-                >
-                  {displayDay}
-                </button>
-              );
-            })}
-          </div>
-          
-          <button 
-            onClick={onClose}
-            className="w-full p-3 bg-[#f8f9fa] hover:bg-[#e9ecef] border border-[#e5e5e5] rounded-lg font-medium text-[#6b7280] transition-colors"
-          >
-            Close
-          </button>
+    <div className="absolute top-full right-0 mt-2 bg-white rounded-2xl w-[320px] border border-[#e8e8e8] shadow-xl z-50">
+      <div className="p-4">
+        <div className="flex justify-between items-center mb-4">
+          <button onClick={goToPrevMonth} className="w-8 h-8 flex items-center justify-center border border-[#e0e0e0] bg-white hover:bg-[#f5f5f5] rounded-lg text-[#6b7280] transition-colors text-lg">‹</button>
+          <span className="text-lg font-semibold text-[#1a1a1a]">{monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}</span>
+          <button onClick={goToNextMonth} className="w-8 h-8 flex items-center justify-center border border-[#e0e0e0] bg-white hover:bg-[#f5f5f5] rounded-lg text-[#6b7280] transition-colors text-lg">›</button>
+        </div>
+        
+        <div className="grid grid-cols-7 gap-1 mb-4">
+          {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
+            <div key={day} className="text-center text-xs font-semibold text-[#6b7280] py-2 uppercase">{day}</div>
+          ))}
+          {days.map((dayObj, i) => (
+            <button
+              key={i}
+              onClick={onClose}
+              className={`w-8 h-8 text-sm rounded-lg transition-colors ${
+                dayObj.isToday 
+                  ? 'bg-[#2d2d2d] text-white font-semibold'
+                  : dayObj.isCurrentMonth
+                    ? 'text-[#1a1a1a] hover:bg-[#f3f4f6]'
+                    : 'text-[#9ca3af] hover:bg-[#f3f4f6]'
+              }`}
+            >
+              {dayObj.day}
+            </button>
+          ))}
         </div>
       </div>
     </div>
@@ -346,17 +389,20 @@ export default function CompleteTeacherDashboard() {
           <div className="flex justify-between items-center mb-8">
             <h1 className="text-3xl font-bold text-[#1a1a1a]">Dashboard</h1>
             <div className="flex items-center gap-3">
-              <button 
-                onClick={() => setCalendarOpen(true)}
-                className="flex items-center gap-2 px-4 py-2.5 border border-[#e5e5e5] rounded-lg bg-white hover:bg-[#f5f5f5] text-sm font-medium"
-              >
-                Monthly
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="m6 9 6 6 6-6"/>
-                </svg>
-              </button>
-              <button className="flex items-center gap-2 px-4 py-2.5 border border-[#e5e5e5] rounded-lg bg-white hover:bg-[#f5f5f5] text-sm font-medium">
-                <svg width="16" height="16" fill="currentColor" viewBox="0 0 256 256">
+              <div className="relative">
+                <button 
+                  onClick={() => setCalendarOpen(!calendarOpen)}
+                  className="flex items-center gap-2 px-3 py-2 border border-[#e5e5e5] rounded-lg bg-white hover:bg-[#f5f5f5] text-xs font-medium"
+                >
+                  Monthly
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="m6 9 6 6 6-6"/>
+                  </svg>
+                </button>
+                <CalendarModal isOpen={calendarOpen} onClose={() => setCalendarOpen(false)} />
+              </div>
+              <button className="flex items-center gap-2 px-3 py-2 border border-[#e5e5e5] rounded-lg bg-white hover:bg-[#f5f5f5] text-xs font-medium">
+                <svg width="14" height="14" fill="currentColor" viewBox="0 0 256 256">
                   <path d="M74.34,85.66A8,8,0,0,1,85.66,74.34L120,108.69V24a8,8,0,0,1,16,0v84.69l34.34-34.35a8,8,0,0,1,11.32,11.32l-48,48a8,8,0,0,1-11.32,0ZM240,136v64a16,16,0,0,1-16,16H32a16,16,0,0,1-16-16V136a16,16,0,0,1,16-16H84.4a4,4,0,0,1,2.83,1.17L111,145a24,24,0,0,0,34,0l23.8-23.8A4,4,0,0,1,171.6,120H224A16,16,0,0,1,240,136Z"/>
                 </svg>
                 Export
@@ -663,7 +709,6 @@ export default function CompleteTeacherDashboard() {
         </main>
       </div>
 
-      <CalendarModal isOpen={calendarOpen} onClose={() => setCalendarOpen(false)} />
       <TestModal isOpen={testModalOpen} onClose={() => setTestModalOpen(false)} />
     </div>
   );

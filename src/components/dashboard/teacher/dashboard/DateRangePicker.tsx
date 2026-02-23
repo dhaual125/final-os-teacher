@@ -41,8 +41,7 @@ export default function DateRangePicker({ onClose }: DateRangePickerProps) {
   const rightMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1);
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center z-50 bg-black/40" onClick={onClose}>
-      <div className="bg-white w-[920px] max-w-[95vw] rounded-2xl p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+    <div className="absolute top-full right-0 mt-2 bg-white w-[800px] max-w-[95vw] rounded-2xl p-6 shadow-2xl border border-[#e8e8e8] z-50" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-5">
           <div className="text-xl font-semibold text-[#1a1a1a]">Select date range</div>
           <div className="flex gap-2">
@@ -80,7 +79,6 @@ export default function DateRangePicker({ onClose }: DateRangePickerProps) {
           <button onClick={onClose} className="px-5 py-2.5 rounded-lg bg-[#f5f5f5] text-[#666] border border-[#e0e0e0] hover:bg-[#eeeeee] font-medium text-sm">Cancel</button>
           <button onClick={() => { if (startDate) { alert(`Selected: ${startDate.toISOString().slice(0, 10)} → ${endDate ? endDate.toISOString().slice(0, 10) : startDate.toISOString().slice(0, 10)}`); onClose(); } else alert('Select start date.'); }} className="px-5 py-2.5 rounded-lg bg-[#c79647] text-white hover:bg-[#b58840] font-medium text-sm">Apply</button>
         </div>
-      </div>
     </div>
   );
 }

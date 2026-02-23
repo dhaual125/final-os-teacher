@@ -2,7 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    domains: ['osmium.co.in', 'images.unsplash.com', 'navchenta.in']
+    remotePatterns: [
+      { protocol: 'https', hostname: 'osmium.co.in' },
+      { protocol: 'https', hostname: 'images.unsplash.com' },
+      { protocol: 'https', hostname: 'navchenta.in' }
+    ]
   }
 };
 
